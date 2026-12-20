@@ -1,0 +1,46 @@
+#!/usr/bin/env fish
+
+if not type --query magick
+    echo 'The magick program is required.' >&2
+    exit 1
+end
+
+if test (count $argv) -eq 0
+    echo 'At least one argument specifying a target directory is required.' >&2
+    exit 1
+end
+
+set errored 0
+
+for root in $argv
+    if not test -e $root
+        echo -- "$(string escape -- $root) does not exist" 
+    end
+
+    if not test -d $root
+        echo -- "$(string escape -- $root) is not a directory" 
+    end
+
+    for file in $root/**/cover.{jpg,png} $root/**/folder.{jpg,png}
+        magick mogrify -format jpg -resize '200x200>' -- $file
+        or begin
+            echo "Unable to scale $file, skipping." >&2
+            set errored 1
+            continue
+        end
+
+        if string match --quiet --ignore-case -- '*.png' $file
+            rm -- $file
+            or begin
+                echo "Unable to remove $file, skipping." >&2
+                set errored 1
+                continue
+            end
+        end
+    end
+end
+
+if test $errored -ne 0
+    echo 'Errors occurred while scaling.' >&2
+    exit 1
+end
