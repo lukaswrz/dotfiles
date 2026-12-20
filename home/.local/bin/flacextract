@@ -24,6 +24,18 @@ end
 set errored 0
 
 for root in $argv
+    if not test -e $root
+        echo -- "$(string escape -- $root) does not exist" 
+        set errored 1
+        continue
+    end
+
+    if not test -d $root
+        echo -- "$(string escape -- $root) is not a directory" 
+        set errored 1
+        continue
+    end
+
     for file in $root/**.flac
         set parent (dirname -- $file)
 
